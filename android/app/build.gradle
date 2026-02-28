@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.techoky.adventurestudy'
+    namespace 'com.techoky.watertracker'
     defaultConfig {
-        applicationId 'com.techoky.adventurestudy'
+        applicationId 'com.techoky.watertracker'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

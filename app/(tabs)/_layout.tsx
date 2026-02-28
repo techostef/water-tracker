@@ -1,15 +1,6 @@
-import { Tabs } from 'expo-router';
-import { Text, View, StyleSheet } from 'react-native';
-import { Colors } from '@/constants/Colors';
-
-function TabIcon({ icon, label, focused }: { icon: string; label: string; focused: boolean }) {
-  return (
-    <View style={styles.tabItem}>
-      <Text style={[styles.tabIcon, focused && styles.tabIconFocused]}>{icon}</Text>
-      <Text style={[styles.tabLabel, focused && styles.tabLabelFocused]}>{label}</Text>
-    </View>
-  );
-}
+import { Tabs } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { Colors } from "@/constants/Colors";
 
 export default function TabLayout() {
   return (
@@ -17,7 +8,7 @@ export default function TabLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: Colors.background },
         headerTintColor: Colors.primaryDark,
-        headerTitleStyle: { fontWeight: '700', fontSize: 20 },
+        headerTitleStyle: { fontWeight: "700", fontSize: 20 },
         tabBarStyle: {
           backgroundColor: Colors.white,
           borderTopWidth: 1,
@@ -31,68 +22,74 @@ export default function TabLayout() {
           shadowOpacity: 0.1,
           shadowRadius: 4,
         },
-        tabBarShowLabel: false,
+        tabBarShowLabel: true,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: '💧 Water Tracker',
-          tabBarIcon: ({ focused }) => <TabIcon icon="💧" label="Home" focused={focused} />,
+          title: "Tracker",
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name="water"
+              size={24}
+              color={focused ? Colors.primary : Colors.textLight}
+            />
+          ),
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
-          title: '📊 History',
-          tabBarIcon: ({ focused }) => <TabIcon icon="📊" label="History" focused={focused} />,
+          title: "History",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="bar-chart"
+              size={size}
+              color={focused ? Colors.primary : Colors.textLight}
+            />
+          ),
         }}
       />
       <Tabs.Screen
         name="reminders"
         options={{
-          title: '🔔 Reminders',
-          tabBarIcon: ({ focused }) => <TabIcon icon="🔔" label="Reminders" focused={focused} />,
+          title: "Reminders",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="notifications"
+              size={size}
+              color={focused ? Colors.primary : Colors.textLight}
+            />
+          ),
         }}
       />
       <Tabs.Screen
         name="motivation"
         options={{
-          title: '💪 Motivation',
-          tabBarIcon: ({ focused }) => <TabIcon icon="💪" label="Motivation" focused={focused} />,
+          title: "Motivation",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="information-circle"
+              size={size}
+              color={focused ? Colors.primary : Colors.textLight}
+            />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: '👤 Profile',
-          tabBarIcon: ({ focused }) => <TabIcon icon="👤" label="Profile" focused={focused} />,
+          title: "Profile",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="person"
+              size={size}
+              color={focused ? Colors.primary : Colors.textLight}
+            />
+          ),
         }}
       />
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  tabItem: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
-  tabIcon: {
-    fontSize: 22,
-    opacity: 0.5,
-  },
-  tabIconFocused: {
-    opacity: 1,
-  },
-  tabLabel: {
-    fontSize: 10,
-    color: Colors.textLight,
-    fontWeight: '500',
-  },
-  tabLabelFocused: {
-    color: Colors.primary,
-    fontWeight: '700',
-  },
-});

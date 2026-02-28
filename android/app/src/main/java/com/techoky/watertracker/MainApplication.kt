@@ -1,4 +1,4 @@
-package com.techoky.adventurestudy
+package com.techoky.watertracker
 
 import android.app.Application
 import android.content.res.Configuration
