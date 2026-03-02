@@ -13,11 +13,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 import { useWater } from '@/store/WaterContext';
 import { DEFAULT_DAILY_GOAL } from '@/store/defaults';
+import { useLanguage } from '@/store/LanguageContext';
+import AdBanner from '@/components/AdBanner';
+import { useInterstitialAd } from '@/hooks/useInterstitialAd';
 
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { profile, drinks, todayLogs, todayTotal, addWaterLog, streak, loading } = useWater();
+  const { t } = useLanguage();
+  const { showAd } = useInterstitialAd(3);
   const [adding, setAdding] = useState(false);
 
   const goal = profile?.dailyGoal ?? DEFAULT_DAILY_GOAL;
@@ -30,8 +35,9 @@ export default function HomeScreen() {
     setAdding(true);
     try {
       await addWaterLog(drinks[drinkIndex]);
+      showAd();
     } catch {
-      Alert.alert('Error', 'Failed to log water intake.');
+      Alert.alert(t('error'), t('failedToLog'));
     }
     setAdding(false);
   };
@@ -40,7 +46,7 @@ export default function HomeScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <ActivityIndicator size="large" color={Colors.primary} />
-        <Text style={styles.loadingText}>Loading...</Text>
+        <Text style={styles.loadingText}>{t('loading')}</Text>
       </View>
     );
   }
@@ -52,15 +58,13 @@ export default function HomeScreen() {
         contentContainerStyle={[styles.center, { paddingTop: insets.top + 40, paddingBottom: 40 }]}
       >
         <Text style={{ fontSize: 60 }}>💧</Text>
-        <Text style={styles.welcomeTitle}>Welcome to Water Tracker!</Text>
-        <Text style={styles.welcomeSubtitle}>
-          Please set up your profile first to start tracking your water intake.
-        </Text>
+        <Text style={styles.welcomeTitle}>{t('welcomeTitle')}</Text>
+        <Text style={styles.welcomeSubtitle}>{t('welcomeSubtitle')}</Text>
         <TouchableOpacity
           style={styles.setupButton}
           onPress={() => router.push('/profile')}
         >
-          <Text style={styles.setupButtonText}>Set Up Profile</Text>
+          <Text style={styles.setupButtonText}>{t('setupProfile')}</Text>
         </TouchableOpacity>
       </ScrollView>
     );
@@ -74,15 +78,15 @@ export default function HomeScreen() {
     >
       {/* Greeting */}
       <View style={styles.greetingCard}>
-        <Text style={styles.greeting}>Hello, {name}! 👋</Text>
+        <Text style={styles.greeting}>{t('hello')}, {name}! 👋</Text>
         <Text style={styles.greetingSub}>
           {percentage >= 100
-            ? "🎉 You've reached your goal today!"
-            : `Stay hydrated! ${remaining}ml to go.`}
+            ? t('goalReached')
+            : `${t('stayHydrated')} ${remaining}ml ${t('mlToGo')}`}
         </Text>
         {streak.count > 0 && (
           <View style={styles.streakBadge}>
-            <Text style={styles.streakText}>🔥 {streak.count} day streak!</Text>
+            <Text style={styles.streakText}>🔥 {streak.count} {t('dayStreak')}</Text>
           </View>
         )}
       </View>
@@ -104,7 +108,7 @@ export default function HomeScreen() {
               {todayTotal}ml / {goal}ml
             </Text>
             <Text style={styles.progressLabel}>
-              {percentage >= 100 ? '✅ Goal Reached!' : 'Daily Progress'}
+              {percentage >= 100 ? t('goalReachedLabel') : t('dailyProgress')}
             </Text>
           </View>
           {/* Progress ring visual */}
@@ -137,9 +141,9 @@ export default function HomeScreen() {
       {/* Quick Actions */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick Add</Text>
+          <Text style={styles.sectionTitle}>{t('quickAdd')}</Text>
           <TouchableOpacity onPress={() => router.push('/custom-drinks')}>
-            <Text style={styles.sectionAction}>Manage Drinks ›</Text>
+            <Text style={styles.sectionAction}>{t('manageDrinks')}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.drinksGrid}>
@@ -165,12 +169,12 @@ export default function HomeScreen() {
 
       {/* Today's Log */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Today's Log</Text>
+        <Text style={styles.sectionTitle}>{t('todayLog')}</Text>
         {todayLogs.length === 0 ? (
           <View style={styles.emptyLog}>
             <Text style={styles.emptyLogIcon}>🥤</Text>
-            <Text style={styles.emptyLogText}>No water logged yet today.</Text>
-            <Text style={styles.emptyLogSub}>Tap a drink above to start!</Text>
+            <Text style={styles.emptyLogText}>{t('noWaterLogged')}</Text>
+            <Text style={styles.emptyLogSub}>{t('tapDrinkToStart')}</Text>
           </View>
         ) : (
           todayLogs.slice(0, 10).map((log) => (
@@ -191,6 +195,9 @@ export default function HomeScreen() {
         )}
       </View>
 
+      {/* Banner Ad */}
+      <AdBanner />
+
       {/* Quick Links */}
       <View style={styles.quickLinks}>
         <TouchableOpacity
@@ -198,14 +205,14 @@ export default function HomeScreen() {
           onPress={() => router.push('/rewards')}
         >
           <Text style={styles.quickLinkIcon}>🏆</Text>
-          <Text style={styles.quickLinkText}>Rewards</Text>
+          <Text style={styles.quickLinkText}>{t('rewards')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.quickLink, { backgroundColor: Colors.surfaceVariant }]}
           onPress={() => router.push('/history')}
         >
           <Text style={styles.quickLinkIcon}>📊</Text>
-          <Text style={styles.quickLinkText}>History</Text>
+          <Text style={styles.quickLinkText}>{t('tabHistory')}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

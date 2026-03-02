@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { MOTIVATIONAL_QUOTES, HYDRATION_TIPS } from '@/store/defaults';
+import { useLanguage } from '@/store/LanguageContext';
 
 export default function MotivationScreen() {
+  const { t } = useLanguage();
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [showTips, setShowTips] = useState(true);
 
@@ -30,63 +32,53 @@ export default function MotivationScreen() {
         <Text style={styles.quoteAuthor}>— {currentQuote.author}</Text>
         <View style={styles.quoteNav}>
           <TouchableOpacity style={styles.quoteNavBtn} onPress={prevQuote}>
-            <Text style={styles.quoteNavBtnText}>← Prev</Text>
+            <Text style={styles.quoteNavBtnText}>{t('prev')}</Text>
           </TouchableOpacity>
           <Text style={styles.quoteCounter}>
             {quoteIndex + 1} / {MOTIVATIONAL_QUOTES.length}
           </Text>
           <TouchableOpacity style={styles.quoteNavBtn} onPress={nextQuote}>
-            <Text style={styles.quoteNavBtnText}>Next →</Text>
+            <Text style={styles.quoteNavBtnText}>{t('next')}</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Water Facts */}
       <View style={styles.factsSection}>
-        <Text style={styles.sectionTitle}>💡 Did You Know?</Text>
+        <Text style={styles.sectionTitle}>{t('didYouKnow')}</Text>
         <View style={styles.factCard}>
           <Text style={styles.factIcon}>🧠</Text>
           <View style={styles.factContent}>
-            <Text style={styles.factTitle}>Brain Power</Text>
-            <Text style={styles.factText}>
-              Your brain is about 75% water. Even mild dehydration can impair concentration and memory.
-            </Text>
+            <Text style={styles.factTitle}>{t('brainPowerTitle')}</Text>
+            <Text style={styles.factText}>{t('brainPowerText')}</Text>
           </View>
         </View>
         <View style={styles.factCard}>
           <Text style={styles.factIcon}>💪</Text>
           <View style={styles.factContent}>
-            <Text style={styles.factTitle}>Muscle Function</Text>
-            <Text style={styles.factText}>
-              Muscles are about 80% water. Staying hydrated helps prevent cramps and boosts performance.
-            </Text>
+            <Text style={styles.factTitle}>{t('muscleFunctionTitle')}</Text>
+            <Text style={styles.factText}>{t('muscleFunctionText')}</Text>
           </View>
         </View>
         <View style={styles.factCard}>
           <Text style={styles.factIcon}>✨</Text>
           <View style={styles.factContent}>
-            <Text style={styles.factTitle}>Skin Health</Text>
-            <Text style={styles.factText}>
-              Proper hydration helps maintain skin elasticity and gives you a natural glow.
-            </Text>
+            <Text style={styles.factTitle}>{t('skinHealthTitle')}</Text>
+            <Text style={styles.factText}>{t('skinHealthText')}</Text>
           </View>
         </View>
         <View style={styles.factCard}>
           <Text style={styles.factIcon}>🫀</Text>
           <View style={styles.factContent}>
-            <Text style={styles.factTitle}>Heart Health</Text>
-            <Text style={styles.factText}>
-              Drinking enough water helps your heart pump blood more easily through your body.
-            </Text>
+            <Text style={styles.factTitle}>{t('heartHealthTitle')}</Text>
+            <Text style={styles.factText}>{t('heartHealthText')}</Text>
           </View>
         </View>
         <View style={styles.factCard}>
           <Text style={styles.factIcon}>🔥</Text>
           <View style={styles.factContent}>
-            <Text style={styles.factTitle}>Metabolism Boost</Text>
-            <Text style={styles.factText}>
-              Drinking cold water can temporarily boost your metabolism by up to 30%.
-            </Text>
+            <Text style={styles.factTitle}>{t('metabolismTitle')}</Text>
+            <Text style={styles.factText}>{t('metabolismText')}</Text>
           </View>
         </View>
       </View>
@@ -97,7 +89,7 @@ export default function MotivationScreen() {
           style={styles.tipsHeader}
           onPress={() => setShowTips(!showTips)}
         >
-          <Text style={styles.sectionTitle}>🎯 Hydration Tips</Text>
+          <Text style={styles.sectionTitle}>{t('hydrationTips')}</Text>
           <Text style={styles.toggleIcon}>{showTips ? '▲' : '▼'}</Text>
         </TouchableOpacity>
         {showTips &&
@@ -114,21 +106,15 @@ export default function MotivationScreen() {
       {/* Motivation Boost */}
       <View style={styles.boostCard}>
         <Text style={styles.boostIcon}>🚀</Text>
-        <Text style={styles.boostTitle}>Stay Consistent!</Text>
-        <Text style={styles.boostText}>
-          Drinking water regularly is one of the simplest yet most powerful things you can do for your
-          health. Keep going — every sip counts!
-        </Text>
+        <Text style={styles.boostTitle}>{t('stayConsistent')}</Text>
+        <Text style={styles.boostText}>{t('stayConsistentText')}</Text>
       </View>
 
       {/* Daily Challenge */}
       <View style={styles.challengeCard}>
         <Text style={styles.challengeIcon}>🏅</Text>
-        <Text style={styles.challengeTitle}>Daily Challenge</Text>
-        <Text style={styles.challengeText}>
-          Try to drink a glass of water first thing in the morning before anything else. This kickstarts
-          your metabolism and rehydrates your body after sleep!
-        </Text>
+        <Text style={styles.challengeTitle}>{t('dailyChallenge')}</Text>
+        <Text style={styles.challengeText}>{t('dailyChallengeText')}</Text>
       </View>
 
       <View style={{ height: 30 }} />

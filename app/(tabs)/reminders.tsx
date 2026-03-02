@@ -13,11 +13,12 @@ import {
 import { Colors } from '@/constants/Colors';
 import { useWater } from '@/store/WaterContext';
 import { Reminder, SortOption } from '@/store/types';
-
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+import { useLanguage } from '@/store/LanguageContext';
 
 export default function RemindersScreen() {
   const { reminders, setReminders, deleteReminder, toggleReminder } = useWater();
+  const { t, tArr } = useLanguage();
+  const DAY_LABELS = tArr('dayNames');
   const [sortBy, setSortBy] = useState<SortOption>('time-asc');
   const [showSort, setShowSort] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
@@ -42,10 +43,10 @@ export default function RemindersScreen() {
   });
 
   const handleDelete = (id: string, label: string) => {
-    Alert.alert('Delete Reminder', `Delete "${label}"?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteReminder'), `${t('deleteConfirm')} "${label}"?`, [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('deleteConfirm'),
         style: 'destructive',
         onPress: () => deleteReminder(id),
       },
@@ -54,17 +55,17 @@ export default function RemindersScreen() {
 
   const handleAdd = async () => {
     if (!newLabel.trim()) {
-      Alert.alert('Error', 'Please enter a label.');
+      Alert.alert(t('error'), t('pleaseEnterLabel'));
       return;
     }
     const h = parseInt(newHour, 10);
     const m = parseInt(newMinute, 10);
     if (isNaN(h) || h < 0 || h > 23 || isNaN(m) || m < 0 || m > 59) {
-      Alert.alert('Error', 'Please enter a valid time (HH:MM).');
+      Alert.alert(t('error'), t('pleaseEnterValidTime'));
       return;
     }
     if (newDays.length === 0) {
-      Alert.alert('Error', 'Please select at least one day.');
+      Alert.alert(t('error'), t('pleaseSelectDay'));
       return;
     }
     const reminder: Reminder = {
@@ -89,10 +90,10 @@ export default function RemindersScreen() {
   };
 
   const sortOptions: { key: SortOption; label: string }[] = [
-    { key: 'time-asc', label: '⬆️ Time (Earliest first)' },
-    { key: 'time-desc', label: '⬇️ Time (Latest first)' },
-    { key: 'label-asc', label: '🔤 Label (A → Z)' },
-    { key: 'label-desc', label: '🔤 Label (Z → A)' },
+    { key: 'time-asc', label: t('sortTimeAsc') },
+    { key: 'time-desc', label: t('sortTimeDesc') },
+    { key: 'label-asc', label: t('sortLabelAsc') },
+    { key: 'label-desc', label: t('sortLabelDesc') },
   ];
 
   return (
@@ -100,13 +101,13 @@ export default function RemindersScreen() {
       {/* Header Actions */}
       <View style={styles.headerActions}>
         <TouchableOpacity style={styles.actionBtn} onPress={() => setShowSort(true)}>
-          <Text style={styles.actionBtnText}>🔃 Sort</Text>
+          <Text style={styles.actionBtnText}>{t('sort')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.actionBtn, styles.addBtn]}
           onPress={() => setShowAdd(true)}
         >
-          <Text style={[styles.actionBtnText, { color: Colors.white }]}>+ Add Reminder</Text>
+          <Text style={[styles.actionBtnText, { color: Colors.white }]}>{t('addReminder')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -114,8 +115,8 @@ export default function RemindersScreen() {
         {sortedReminders.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyIcon}>🔔</Text>
-            <Text style={styles.emptyText}>No reminders yet</Text>
-            <Text style={styles.emptySub}>Add a reminder to stay hydrated!</Text>
+            <Text style={styles.emptyText}>{t('noReminders')}</Text>
+            <Text style={styles.emptySub}>{t('addReminderSub')}</Text>
           </View>
         ) : (
           sortedReminders.map((rem) => (
@@ -164,7 +165,7 @@ export default function RemindersScreen() {
           onPress={() => setShowSort(false)}
         >
           <View style={styles.modal}>
-            <Text style={styles.modalTitle}>Sort Reminders</Text>
+            <Text style={styles.modalTitle}>{t('sortReminders')}</Text>
             {sortOptions.map((opt) => (
               <TouchableOpacity
                 key={opt.key}
@@ -189,18 +190,18 @@ export default function RemindersScreen() {
       <Modal visible={showAdd} transparent animationType="slide">
         <View style={styles.overlay}>
           <View style={styles.addModal}>
-            <Text style={styles.modalTitle}>New Reminder</Text>
+            <Text style={styles.modalTitle}>{t('newReminder')}</Text>
 
-            <Text style={styles.inputLabel}>Label</Text>
+            <Text style={styles.inputLabel}>{t('label')}</Text>
             <TextInput
               style={styles.input}
               value={newLabel}
               onChangeText={setNewLabel}
-              placeholder="e.g. Morning Water"
+              placeholder={t('labelPlaceholder')}
               placeholderTextColor={Colors.textLight}
             />
 
-            <Text style={styles.inputLabel}>Time</Text>
+            <Text style={styles.inputLabel}>{t('time')}</Text>
             <View style={styles.timeRow}>
               <TextInput
                 style={[styles.input, styles.timeInput]}
@@ -223,7 +224,7 @@ export default function RemindersScreen() {
               />
             </View>
 
-            <Text style={styles.inputLabel}>Days</Text>
+            <Text style={styles.inputLabel}>{t('days')}</Text>
             <View style={styles.daysRow}>
               {DAY_LABELS.map((day, i) => (
                 <TouchableOpacity
@@ -245,10 +246,10 @@ export default function RemindersScreen() {
                 style={styles.cancelBtn}
                 onPress={() => setShowAdd(false)}
               >
-                <Text style={styles.cancelBtnText}>Cancel</Text>
+                <Text style={styles.cancelBtnText}>{t('cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.saveBtn} onPress={handleAdd}>
-                <Text style={styles.saveBtnText}>Save</Text>
+                <Text style={styles.saveBtnText}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

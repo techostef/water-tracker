@@ -5,11 +5,14 @@ import { useWater } from '@/store/WaterContext';
 import { DEFAULT_DAILY_GOAL } from '@/store/defaults';
 import { getDateString } from '@/store/storage';
 import { HistoryPeriod } from '@/store/types';
+import { useLanguage } from '@/store/LanguageContext';
+import AdBanner from '@/components/AdBanner';
 
 type Period = 'weekly' | 'monthly' | 'yearly';
 
 export default function HistoryScreen() {
   const { logs, profile } = useWater();
+  const { t, tArr } = useLanguage();
   const [period, setPeriod] = useState<Period>('weekly');
   const goal = profile?.dailyGoal ?? DEFAULT_DAILY_GOAL;
 
@@ -29,7 +32,7 @@ export default function HistoryScreen() {
       const dayLogs = logs.filter((l) => l.date === dateStr);
       const total = dayLogs.reduce((sum, l) => sum + l.amount, 0);
       const pct = dailyGoal > 0 ? Math.round((total / dailyGoal) * 100) : 0;
-      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const dayNames = tArr('dayNames');
       result.push({
         label: dayNames[d.getDay()],
         percentage: Math.min(pct, 100),
@@ -63,7 +66,7 @@ export default function HistoryScreen() {
       const weekGoal = dailyGoal * daysCount;
       const pct = weekGoal > 0 ? Math.round((totalAmount / weekGoal) * 100) : 0;
       result.push({
-        label: `Week ${4 - i}`,
+        label: `${t('week')} ${4 - i}`,
         percentage: Math.min(pct, 100),
         totalAmount,
         goal: weekGoal,
@@ -77,7 +80,7 @@ export default function HistoryScreen() {
     const result: HistoryPeriod[] = [];
     const today = new Date();
     const currentMonth = today.getMonth();
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthNames = tArr('monthNames');
     for (let i = 11; i >= 0; i--) {
       const monthIndex = (currentMonth - i + 12) % 12;
       const year = currentMonth - i < 0 ? today.getFullYear() - 1 : today.getFullYear();
@@ -120,7 +123,7 @@ export default function HistoryScreen() {
             onPress={() => setPeriod(p)}
           >
             <Text style={[styles.periodText, period === p && styles.periodTextActive]}>
-              {p.charAt(0).toUpperCase() + p.slice(1)}
+              {p === 'weekly' ? t('weekly') : p === 'monthly' ? t('monthly') : t('yearly')}
             </Text>
           </TouchableOpacity>
         ))}
@@ -128,17 +131,17 @@ export default function HistoryScreen() {
 
       {/* Summary Card */}
       <View style={styles.summaryCard}>
-        <Text style={styles.summaryTitle}>Average Achievement</Text>
+        <Text style={styles.summaryTitle}>{t('averageAchievement')}</Text>
         <Text style={styles.summaryPercentage}>{avgPercentage}%</Text>
         <Text style={styles.summarySubtext}>
-          {avgPercentage >= 80 ? '🎉 Excellent hydration!' : avgPercentage >= 50 ? '💪 Good progress!' : '💧 Keep going!'}
+          {avgPercentage >= 80 ? t('excellent') : avgPercentage >= 50 ? t('goodProgress') : t('keepGoing')}
         </Text>
       </View>
 
       {/* Bar Chart */}
       <View style={styles.chartContainer}>
         <Text style={styles.chartTitle}>
-          {period === 'weekly' ? 'Last 7 Days' : period === 'monthly' ? 'Last 4 Weeks' : 'Last 12 Months'}
+          {period === 'weekly' ? t('last7Days') : period === 'monthly' ? t('last4Weeks') : t('last12Months')}
         </Text>
         <View style={styles.chart}>
           {data.map((item, index) => (
@@ -168,9 +171,14 @@ export default function HistoryScreen() {
         </View>
       </View>
 
+      {/* Banner Ad */}
+      <View style={{ marginHorizontal: 16, marginTop: 16 }}>
+        <AdBanner />
+      </View>
+
       {/* Detail List */}
       <View style={styles.detailSection}>
-        <Text style={styles.detailTitle}>Breakdown</Text>
+        <Text style={styles.detailTitle}>{t('breakdown')}</Text>
         {data.map((item, index) => (
           <View key={index} style={styles.detailRow}>
             <View style={styles.detailLeft}>

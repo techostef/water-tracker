@@ -1,8 +1,10 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
+import { useLanguage } from "@/store/LanguageContext";
 
 export default function TabLayout() {
+  const { t } = useLanguage();
   return (
     <Tabs
       screenOptions={{
@@ -28,7 +30,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Tracker",
+          title: t('tabTracker'),
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name="water"
@@ -41,7 +43,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: "History",
+          title: t('tabHistory'),
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="bar-chart"
@@ -54,7 +56,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="reminders"
         options={{
-          title: "Reminders",
+          title: t('tabReminders'),
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="notifications"
@@ -67,7 +69,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="motivation"
         options={{
-          title: "Motivation",
+          title: t('tabMotivation'),
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="information-circle"
@@ -80,7 +82,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t('tabProfile'),
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="person"

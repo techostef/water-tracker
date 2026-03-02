@@ -1,9 +1,11 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { WaterProvider } from '@/store/WaterContext';
+import { LanguageProvider } from '@/store/LanguageContext';
 
 export default function RootLayout() {
   return (
+    <LanguageProvider>
     <WaterProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
@@ -30,5 +32,6 @@ export default function RootLayout() {
         />
       </Stack>
     </WaterProvider>
+    </LanguageProvider>
   );
 }

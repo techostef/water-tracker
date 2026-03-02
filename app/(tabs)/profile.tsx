@@ -9,6 +9,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/Colors';
@@ -16,15 +17,20 @@ import { useWater } from '@/store/WaterContext';
 import { UserProfile } from '@/store/types';
 import { DEFAULT_DAILY_GOAL } from '@/store/defaults';
 import { clearAllData } from '@/store/storage';
+import { useLanguage } from '@/store/LanguageContext';
+import { Language } from '@/store/i18n';
+import AdBanner from '@/components/AdBanner';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { profile, setProfile, streak, unlockedRewards, allRewards, logs, refreshData } = useWater();
+  const { t, language, setLanguage } = useLanguage();
 
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
   const [dailyGoal, setDailyGoal] = useState('');
   const [editing, setEditing] = useState(!profile);
+  const [showLanguagePicker, setShowLanguagePicker] = useState(false);
 
   useEffect(() => {
     if (profile) {
@@ -36,17 +42,17 @@ export default function ProfileScreen() {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Error', 'Please enter your name.');
+      Alert.alert(t('error'), t('pleaseEnterName'));
       return;
     }
     const w = parseFloat(weight);
     if (isNaN(w) || w <= 0) {
-      Alert.alert('Error', 'Please enter a valid weight.');
+      Alert.alert(t('error'), t('pleaseEnterWeight'));
       return;
     }
     const g = parseInt(dailyGoal, 10);
     if (isNaN(g) || g < 500 || g > 10000) {
-      Alert.alert('Error', 'Daily goal must be between 500ml and 10000ml.');
+      Alert.alert(t('error'), t('dailyGoalRange'));
       return;
     }
 
@@ -59,17 +65,17 @@ export default function ProfileScreen() {
     };
     await setProfile(updatedProfile);
     setEditing(false);
-    Alert.alert('Success', `Profile saved, ${updatedProfile.name}! 🎉`);
+    Alert.alert(t('success'), `${t('profileSaved')}, ${updatedProfile.name}! 🎉`);
   };
 
   const handleReset = () => {
     Alert.alert(
-      'Reset All Data',
-      'This will delete all your water logs, reminders, and profile data. Are you sure?',
+      t('resetConfirmTitle'),
+      t('resetConfirmMsg'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Reset',
+          text: t('resetConfirmBtn'),
           style: 'destructive',
           onPress: async () => {
             await clearAllData();
@@ -78,11 +84,16 @@ export default function ProfileScreen() {
             setWeight('');
             setDailyGoal('');
             setEditing(true);
-            Alert.alert('Done', 'All data has been reset.');
+            Alert.alert(t('resetDoneTitle'), t('resetDoneMsg'));
           },
         },
       ]
     );
+  };
+
+  const handleSelectLanguage = async (lang: Language) => {
+    await setLanguage(lang);
+    setShowLanguagePicker(false);
   };
 
   const goalPresets = [1500, 2000, 2500, 3000, 3500];
@@ -108,11 +119,11 @@ export default function ProfileScreen() {
             <>
               <Text style={styles.profileName}>{profile.name}</Text>
               <Text style={styles.profileSub}>
-                Goal: {profile.dailyGoal}ml · Weight: {profile.weight}kg
+                {t('goalLabel')}: {profile.dailyGoal}ml · {t('weightLabel')}: {profile.weight}kg
               </Text>
             </>
           ) : (
-            <Text style={styles.profileName}>Set Up Your Profile</Text>
+            <Text style={styles.profileName}>{t('setUpProfile')}</Text>
           )}
         </View>
 
@@ -121,15 +132,15 @@ export default function ProfileScreen() {
           <View style={styles.statsRow}>
             <View style={[styles.statCard, { backgroundColor: Colors.surfaceVariant }]}>
               <Text style={styles.statValue}>🔥 {streak.count}</Text>
-              <Text style={styles.statLabel}>Day Streak</Text>
+              <Text style={styles.statLabel}>{t('dayStreakLabel')}</Text>
             </View>
             <View style={[styles.statCard, { backgroundColor: Colors.goldLight }]}>
               <Text style={styles.statValue}>🏆 {unlockedRewards.length}</Text>
-              <Text style={styles.statLabel}>Rewards</Text>
+              <Text style={styles.statLabel}>{t('rewardsLabel')}</Text>
             </View>
             <View style={[styles.statCard, { backgroundColor: Colors.successLight }]}>
               <Text style={styles.statValue}>💧 {logs.length}</Text>
-              <Text style={styles.statLabel}>Total Logs</Text>
+              <Text style={styles.statLabel}>{t('totalLogs')}</Text>
             </View>
           </View>
         )}
@@ -137,31 +148,31 @@ export default function ProfileScreen() {
         {/* Profile Form */}
         <View style={styles.formSection}>
           <Text style={styles.sectionTitle}>
-            {editing ? '✏️ Edit Profile' : '👤 Profile Details'}
+            {editing ? t('editProfile') : t('profileDetails')}
           </Text>
 
-          <Text style={styles.inputLabel}>Name</Text>
+          <Text style={styles.inputLabel}>{t('name')}</Text>
           <TextInput
             style={[styles.input, !editing && styles.inputDisabled]}
             value={name}
             onChangeText={setName}
-            placeholder="Enter your name"
+            placeholder={t('namePlaceholder')}
             placeholderTextColor={Colors.textLight}
             editable={editing}
           />
 
-          <Text style={styles.inputLabel}>Weight (kg)</Text>
+          <Text style={styles.inputLabel}>{t('weightKg')}</Text>
           <TextInput
             style={[styles.input, !editing && styles.inputDisabled]}
             value={weight}
             onChangeText={setWeight}
-            placeholder="e.g. 70"
+            placeholder={t('weightPlaceholder')}
             keyboardType="numeric"
             placeholderTextColor={Colors.textLight}
             editable={editing}
           />
 
-          <Text style={styles.inputLabel}>Daily Water Goal (ml)</Text>
+          <Text style={styles.inputLabel}>{t('dailyWaterGoal')}</Text>
           <TextInput
             style={[styles.input, !editing && styles.inputDisabled]}
             value={dailyGoal}
@@ -174,7 +185,7 @@ export default function ProfileScreen() {
 
           {editing && (
             <>
-              <Text style={styles.presetLabel}>Quick Goal Presets:</Text>
+              <Text style={styles.presetLabel}>{t('quickGoalPresets')}</Text>
               <View style={styles.presetRow}>
                 {goalPresets.map((g) => (
                   <TouchableOpacity
@@ -201,11 +212,11 @@ export default function ProfileScreen() {
 
           {editing ? (
             <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
-              <Text style={styles.saveBtnText}>💾 Save Profile</Text>
+              <Text style={styles.saveBtnText}>{t('saveProfile')}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.editBtn} onPress={() => setEditing(true)}>
-              <Text style={styles.editBtnText}>✏️ Edit Profile</Text>
+              <Text style={styles.editBtnText}>{t('editProfile')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -219,9 +230,9 @@ export default function ProfileScreen() {
             >
               <Text style={styles.linkIcon}>🏆</Text>
               <View style={styles.linkContent}>
-                <Text style={styles.linkTitle}>Rewards & Achievements</Text>
+                <Text style={styles.linkTitle}>{t('goalAchievements')}</Text>
                 <Text style={styles.linkSub}>
-                  {unlockedRewards.length} of {allRewards.length} unlocked
+                  {unlockedRewards.length} {t('ofUnlocked')} {allRewards.length} {t('unlocked')}
                 </Text>
               </View>
               <Text style={styles.linkArrow}>›</Text>
@@ -233,23 +244,97 @@ export default function ProfileScreen() {
             >
               <Text style={styles.linkIcon}>🥤</Text>
               <View style={styles.linkContent}>
-                <Text style={styles.linkTitle}>Manage Custom Drinks</Text>
-                <Text style={styles.linkSub}>Add or edit your drink options</Text>
+                <Text style={styles.linkTitle}>{t('manageCustomDrinks')}</Text>
+                <Text style={styles.linkSub}>{t('addOrEditDrinks')}</Text>
               </View>
               <Text style={styles.linkArrow}>›</Text>
             </TouchableOpacity>
           </View>
         )}
 
+        {/* Language Settings */}
+        <View style={styles.languageSection}>
+          <Text style={styles.languageSectionTitle}>{t('languageSection')}</Text>
+          <TouchableOpacity
+            style={styles.languageCard}
+            onPress={() => setShowLanguagePicker(true)}
+          >
+            <Text style={styles.languageFlag}>{language === 'en' ? '🇬🇧' : '🇮🇩'}</Text>
+            <View style={styles.languageInfo}>
+              <Text style={styles.languageLabel}>{t('language')}</Text>
+              <Text style={styles.languageValue}>
+                {language === 'en' ? t('english') : t('indonesian')}
+              </Text>
+            </View>
+            <Text style={styles.linkArrow}>›</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Banner Ad */}
+        <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <AdBanner />
+        </View>
+
         {/* Danger Zone */}
         {profile && (
           <View style={styles.dangerSection}>
             <TouchableOpacity style={styles.resetBtn} onPress={handleReset}>
-              <Text style={styles.resetBtnText}>🗑️ Reset All Data</Text>
+              <Text style={styles.resetBtnText}>{t('resetAllData')}</Text>
             </TouchableOpacity>
           </View>
         )}
       </ScrollView>
+
+      {/* Language Picker Modal */}
+      <Modal visible={showLanguagePicker} transparent animationType="fade">
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowLanguagePicker(false)}
+        >
+          <View style={styles.languageModal}>
+            <Text style={styles.languageModalTitle}>{t('languageSection')}</Text>
+
+            <TouchableOpacity
+              style={[
+                styles.languageOption,
+                language === 'en' && styles.languageOptionActive,
+              ]}
+              onPress={() => handleSelectLanguage('en')}
+            >
+              <Text style={styles.languageOptionFlag}>🇬🇧</Text>
+              <Text
+                style={[
+                  styles.languageOptionText,
+                  language === 'en' && styles.languageOptionTextActive,
+                ]}
+              >
+                {t('english')}
+              </Text>
+              {language === 'en' && <Text style={styles.languageCheck}>✓</Text>}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.languageOption,
+                language === 'id' && styles.languageOptionActive,
+              ]}
+              onPress={() => handleSelectLanguage('id')}
+            >
+              <Text style={styles.languageOptionFlag}>🇮🇩</Text>
+              <Text
+                style={[
+                  styles.languageOptionText,
+                  language === 'id' && styles.languageOptionTextActive,
+                ]}
+              >
+                {t('indonesian')}
+              </Text>
+              {language === 'id' && <Text style={styles.languageCheck}>✓</Text>}
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -448,5 +533,88 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     color: Colors.error,
+  },
+  languageSection: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+  },
+  languageSectionTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: 10,
+  },
+  languageCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.white,
+    borderRadius: 14,
+    padding: 16,
+  },
+  languageFlag: {
+    fontSize: 28,
+    marginRight: 14,
+  },
+  languageInfo: {
+    flex: 1,
+  },
+  languageLabel: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    fontWeight: '600',
+  },
+  languageValue: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: Colors.text,
+    marginTop: 2,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: Colors.overlay,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  languageModal: {
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    padding: 24,
+    width: '80%',
+  },
+  languageModalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: 16,
+  },
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  languageOptionActive: {
+    backgroundColor: Colors.surfaceVariant,
+  },
+  languageOptionFlag: {
+    fontSize: 24,
+    marginRight: 14,
+  },
+  languageOptionText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '500',
+    color: Colors.text,
+  },
+  languageOptionTextActive: {
+    color: Colors.primary,
+    fontWeight: '700',
+  },
+  languageCheck: {
+    fontSize: 18,
+    color: Colors.primary,
+    fontWeight: '700',
   },
 });
